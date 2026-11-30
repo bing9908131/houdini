@@ -6,7 +6,7 @@ const inSource=(a,s=source)=>s==='all'||a.source===s||a.collections?.includes(s)
 const fabLike=a=>a.source!=='local';
 const cats=a=>categoryMode==='unified'?(a.assetKind==='other'?[]:[a.assetKindLabel||'模型',...(a.unifiedCategory||['待整理','尚未分類'])]):a.category;
 const bytes=n=>!Number.isFinite(n)?'尚未檢查':n<1024?n+' B':n<1024**2?(n/1024).toFixed(1)+' KB':n<1024**3?(n/1024**2).toFixed(1)+' MB':(n/1024**3).toFixed(2)+' GB';
-const label=a=>a.source==='polyhaven'?'Poly Haven · '+a.assetKindLabel:a.source==='local'?'本機 · NAS':a.source==='megascan'?'Quixel Megascans':a.source==='fab'?'Fab · '+(a.publisher||'公開目錄'):a.source==='amazon'?'Amazon ABO · CodePawl':'NVIDIA · '+a.repo.split('/')[0];
+const label=a=>a.source==='polyhaven'?'Poly Haven · '+a.assetKindLabel:a.source==='local'?(a.provider==='zara'?'ZARA · 本機':'本機 · NAS'):a.source==='megascan'?'Quixel Megascans':a.source==='fab'?'Fab · '+(a.publisher||'公開目錄'):a.source==='amazon'?'Amazon ABO · CodePawl':'NVIDIA · '+a.repo.split('/')[0];
 const PUBLIC_SITE=true;let publicAssetsPromise;const publicManifest=fetch('./catalog/manifest.json').then(r=>r.json());
 async function api(p,b){if(b)throw Error('公開展示版只供瀏覽；下載請開啟原始來源頁，本機操作請使用桌面素材庫。');if(p==='assets'){publicAssetsPromise??=publicManifest.then(m=>Promise.all(m.shards.map(n=>fetch('./catalog/'+n).then(r=>r.json())))).then(a=>a.flat());return publicAssetsPromise;}if(p==='taxonomy')return fetch('./catalog/taxonomy.json').then(r=>r.json());if(p==='status'){const m=await publicManifest;return {jobs:[],sync:{running:false,phase:'公開展示 · 目錄快照',seen:m.total,previews:0,failed:0},lastSync:m.generatedAt,downloadRoots:{model:'Y:/01_Model',material:'Y:/02_Textures'},downloadRoot:'Y:/01_Model',packRevision:1};}return [];}
 
